@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Zarpa</title>
+<link rel="icon" href="logo.svg">
+<style>
+  :root { --verm:#E10600; --verm-esc:#A80400; --tinta:#14161B; --cinza:#6B7280; --campo:#F3F4F6; --linha:#E5E7EB; --verde:#1B7F3B; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",Roboto,system-ui,sans-serif; color:var(--tinta); background:#FAFAFB; }
+  header { display:flex; align-items:center; gap:14px; padding:14px 28px; background:var(--tinta); color:#fff; }
+  header .logo { display:flex; align-items:center; gap:10px; font-weight:900; font-size:22px; }
+  header .logo b { background:var(--verm); width:36px; height:36px; border-radius:10px; display:grid; place-items:center; font-size:22px; }
+  header .eu { margin-left:auto; font-size:13px; opacity:.75; }
+  header button { background:transparent; color:#fff; border:1px solid #ffffff44; }
+  nav { display:flex; gap:6px; padding:12px 28px 0; border-bottom:1px solid var(--linha); background:#fff; flex-wrap:wrap; }
+  nav a { padding:10px 16px; border-radius:10px 10px 0 0; cursor:pointer; font-weight:700; color:var(--cinza); position:relative; }
+  nav a.ativo { color:var(--verm); box-shadow:inset 0 -3px 0 var(--verm); }
+  nav a .n { background:var(--verm); color:#fff; border-radius:20px; font-size:11px; padding:1px 7px; margin-left:6px; }
+  main { max-width:1100px; margin:0 auto; padding:24px 28px 60px; }
+  h2 { margin:6px 0 4px; font-size:24px; } .sub { color:var(--cinza); margin:0 0 18px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; margin-bottom:22px; }
+  .card { background:#fff; border:1px solid var(--linha); border-radius:16px; padding:16px 18px; }
+  .card small { color:var(--cinza); font-weight:700; text-transform:uppercase; font-size:11px; letter-spacing:.06em; }
+  .card .v { font-size:26px; font-weight:900; margin-top:4px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--linha); border-radius:16px; overflow:hidden; }
+  th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--linha); font-size:14px; vertical-align:middle; }
+  th { background:var(--campo); font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--cinza); }
+  tr:last-child td { border-bottom:none; }
+  img.foto { width:44px; height:44px; border-radius:50%; object-fit:cover; background:var(--campo); display:block; }
+  .placa { display:inline-block; border:2px solid var(--tinta); border-radius:6px; padding:1px 8px; font-weight:900; letter-spacing:.06em; border-top:6px solid #1E40AF; }
+  .tag { display:inline-block; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:800; }
+  .ok { background:#E7F6EC; color:var(--verde); } .esp { background:#FFF4E0; color:#9A5B00; } .nao { background:#FDECEC; color:var(--verm-esc); }
+  button { font:inherit; font-weight:800; border:none; border-radius:10px; padding:9px 14px; cursor:pointer; background:var(--campo); color:var(--tinta); }
+  button.principal { background:var(--verm); color:#fff; } button.verde { background:var(--verde); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  label { display:block; font-weight:700; font-size:13px; margin:12px 0 4px; }
+  input { font:inherit; width:100%; padding:11px 12px; border:1.5px solid var(--linha); border-radius:10px; background:#fff; }
+  input:focus { outline:none; border-color:var(--verm); }
+  .grade { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:0 16px; }
+  .caixa { background:#fff; border:1px solid var(--linha); border-radius:16px; padding:20px; margin-bottom:18px; }
+  .entrar { max-width:380px; margin:10vh auto; }
+  .erro { color:var(--verm-esc); font-weight:700; margin-top:10px; min-height:20px; }
+  pre { background:var(--tinta); color:#E5E7EB; padding:16px; border-radius:12px; overflow:auto; font-size:12px; max-height:340px; }
+  .vazio { color:var(--cinza); padding:30px; text-align:center; background:#fff; border:1px dashed var(--linha); border-radius:16px; }
+  .acoes { display:flex; gap:6px; flex-wrap:wrap; }
+  .aviso { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--tinta); color:#fff; padding:12px 18px; border-radius:12px; font-weight:700; display:none; }
+  ol li { margin:6px 0; }
+  button.google { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; background:#fff; border:1.5px solid var(--linha); padding:13px; font-size:15px; }
+  button.google:hover { border-color:var(--tinta); }
+  .oculto { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><b>Z</b> Painel Zarpa</div>
+  <span class="eu" id="eu"></span>
+  <button id="sair" class="oculto">Sair</button>
+</header>
+
+<!-- Entrar -->
+<div id="telaEntrar" class="entrar caixa oculto">
+  <h2>Entrar</h2>
+  <p class="sub">Entre com a mesma conta Google que você usou para criar o projeto no Firebase.</p>
+  <button id="btGoogle" class="google"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Entrar com Google</button>
+  <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--cinza);font-size:13px">Entrar com e-mail e senha</summary>
+  <label>E-mail</label><input id="email" type="email" autocomplete="username">
+  <label>Senha</label><input id="senha" type="password" autocomplete="current-password">
+  <button class="principal" id="btEntrar" style="width:100%;margin-top:16px">Entrar</button>
+  </details>
+  <div class="erro" id="erroEntrar"></div>
+</div>
+
+<div id="telaPainel" class="oculto">
+  <nav id="abas">
+    <a data-aba="resumo" class="ativo">Resumo</a>
+    <a data-aba="motoristas">Motoristas <span class="n oculto" id="nMot"></span></a>
+    <a data-aba="pagamentos">Pagamentos <span class="n oculto" id="nPag"></span></a>
+    <a data-aba="corridas">Corridas</a>
+    <a data-aba="precos">Preços e Pix</a>
+    <a data-aba="regras">Segurança</a>
+  </nav>
+  <main>
+    <section data-tela="resumo">
+      <h2>Resumo</h2><p class="sub">Atualiza sozinho a cada 15 segundos.</p>
+      <div class="cards" id="cards"></div>
+      <div id="semRegras" class="caixa oculto" style="border-color:var(--verm)">
+        <b style="color:var(--verm)">O banco ainda está bloqueado.</b> Abra a aba <b>Segurança</b> e siga os 4 passos. Depois disso tudo funciona.
+      </div>
+    </section>
+
+    <section data-tela="motoristas" class="oculto">
+      <h2>Motoristas</h2><p class="sub">Confira foto, CNH e carro antes de aprovar. Só motorista aprovado fica online.</p>
+      <div id="listaMot"></div>
+    </section>
+
+    <section data-tela="pagamentos" class="oculto">
+      <h2>Pagamentos</h2><p class="sub">Motoristas avisam quando fazem o Pix. Confira na sua conta do banco e confirme aqui: o saldo cai na hora no app.</p>
+      <div id="listaPag"></div>
+    </section>
+
+    <section data-tela="corridas" class="oculto">
+      <h2>Corridas</h2><p class="sub">As 50 mais recentes.</p>
+      <div id="listaCor"></div>
+    </section>
+
+    <section data-tela="precos" class="oculto">
+      <h2>Preços e Pix</h2><p class="sub">Os apps baixam estes valores ao abrir. Corrida = bandeirada + km + minutos (nunca abaixo da mínima).</p>
+      <div class="caixa">
+        <div class="grade">
+          <div><label>Bandeirada (R$)</label><input id="tBase" type="number" step="0.05"></div>
+          <div><label>Por km (R$)</label><input id="tKm" type="number" step="0.05"></div>
+          <div><label>Por minuto (R$)</label><input id="tMin" type="number" step="0.05"></div>
+          <div><label>Corrida mínima (R$)</label><input id="tMinima" type="number" step="0.5"></div>
+          <div><label>Conforto a mais (%)</label><input id="tConf" type="number" step="1"></div>
+        </div>
+        <p class="sub" id="exemplo" style="margin-top:14px"></p>
+        <label>Sua chave Pix (aparece para o motorista recarregar)</label><input id="pix" placeholder="e-mail, celular, CPF/CNPJ ou chave aleatória">
+        <button class="principal" id="btSalvarPreco" style="margin-top:16px">Salvar</button>
+      </div>
+    </section>
+
+    <section data-tela="regras" class="oculto">
+      <h2>Segurança do banco</h2>
+      <p class="sub">Estas regras fazem só o seu e-mail mexer em preços, aprovações e saldos. Passageiros e motoristas só mexem nos próprios dados.</p>
+      <div class="caixa">
+        <ol>
+          <li>Clique em <button id="btCopiar" class="principal">Copiar regras</button></li>
+          <li>Abra <a href="https://console.firebase.google.com/project/zarpa-e7438/database/zarpa-e7438-default-rtdb/rules" target="_blank" rel="noopener">o console do Firebase → Realtime Database → Regras</a>.</li>
+          <li>Apague tudo que está lá e cole (Ctrl+V).</li>
+          <li>Clique em <b>Publicar</b>. Volte aqui e recarregue a página.</li>
+        </ol>
+        <pre id="regras"></pre>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="aviso" id="aviso"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, get, update, set, query, orderByKey, limitToLast, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyBtmzpscABzhcOrRtT3xnpeIxnD0RYV8Q0",
+  authDomain: "zarpa-e7438.firebaseapp.com",
+  databaseURL: "https://zarpa-e7438-default-rtdb.firebaseio.com",
+  projectId: "zarpa-e7438",
+  storageBucket: "zarpa-e7438.firebasestorage.app",
+  messagingSenderId: "1066101859892",
+  appId: "1:1066101859892:web:152ff17cc75def1c4f0c61",
+});
+const auth = getAuth(app), db = getDatabase(app);
+const $ = (id) => document.getElementById(id);
+const reais = (v) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const data = (t) => t ? new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const aviso = (t) => { const a = $("aviso"); a.textContent = t; a.style.display = "block"; clearTimeout(a._t); a._t = setTimeout(() => (a.style.display = "none"), 2800); };
+const ler = async (c) => (await get(ref(db, c))).val();
+const PADRAO = { base: 4, porKm: 2.1, porMinuto: 0.35, minima: 8, confortoExtra: 0.3 };
+const STATUS = { procurando: ["Procurando", "esp"], aceito: ["A caminho", "esp"], chegou: ["No local", "esp"], em_viagem: ["Em viagem", "esp"],
+  finalizado: ["Finalizada", "ok"], cancelado: ["Cancelada (passageiro)", "nao"], cancelado_motorista: ["Cancelada (motorista)", "nao"], sem_motorista: ["Sem motorista", "nao"] };
+const PAG = { PIX: "Pix", DINHEIRO: "Dinheiro", MAQUININHA: "Maquininha" };
+
+// ---- regras de segurança com o e-mail do dono ----
+let textoRegras = "";
+async function montarRegras(email) {
+  const modelo = await (await fetch("regras.json")).text().catch(() => "");
+  textoRegras = modelo.replaceAll("EMAIL_DO_DONO", email.replace(/'/g, ""));
+  $("regras").textContent = textoRegras || "Não encontrei o arquivo regras.json ao lado desta página.";
+}
+$("btCopiar").onclick = async () => { await navigator.clipboard.writeText(textoRegras); aviso("Regras copiadas. Agora cole no console do Firebase."); };
+
+// ---- abas ----
+document.querySelectorAll("#abas a").forEach((a) => (a.onclick = () => {
+  document.querySelectorAll("#abas a").forEach((x) => x.classList.toggle("ativo", x === a));
+  document.querySelectorAll("[data-tela]").forEach((s) => s.classList.toggle("oculto", s.dataset.tela !== a.dataset.aba));
+}));
+
+// ---- entrar / sair ----
+$("btEntrar").onclick = async () => {
+  $("erroEntrar").textContent = "";
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("senha").value); }
+  catch (e) { $("erroEntrar").textContent = "E-mail ou senha incorretos (ou login por e-mail não ativado no Firebase)."; }
+};
+$("btGoogle").onclick = async () => {
+  $("erroEntrar").textContent = "";
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) {
+    const c = e.code || "";
+    $("erroEntrar").textContent = c.includes("popup-closed") ? "" :
+      c.includes("unauthorized-domain") ? "Este endereço não está liberado: Firebase → Authentication → Configurações → Domínios autorizados." :
+      c.includes("operation-not-allowed") || c.includes("configuration-not-found") ? "Ative o login com Google no Firebase: Authentication → Método de login → Google." :
+      "Não consegui entrar (" + c + ").";
+  }
+};
+$("senha").addEventListener("keydown", (e) => e.key === "Enter" && $("btEntrar").click());
+$("sair").onclick = () => signOut(auth);
+
+let timer;
+onAuthStateChanged(auth, async (u) => {
+  clearInterval(timer);
+  $("telaEntrar").classList.toggle("oculto", !!u);
+  $("telaPainel").classList.toggle("oculto", !u);
+  $("sair").classList.toggle("oculto", !u);
+  $("eu").textContent = u ? u.email : "";
+  if (!u) return;
+  await montarRegras(u.email);
+  await carregar();
+  await carregarPrecos();
+  timer = setInterval(carregar, 15000);
+});
+
+// ---- dados ----
+let fotos = {};
+async function foto(uid) {
+  if (!(uid in fotos)) fotos[uid] = await ler("fotos/" + uid).catch(() => null);
+  return fotos[uid] ? "data:image/jpeg;base64," + fotos[uid] : "logo.svg";
+}
+
+async function carregar() {
+  let mot, pag, ped, onl, pas;
+  try {
+    [mot, pag, onl, pas] = await Promise.all([ler("motoristas"), ler("pagamentos"), ler("online"), ler("passageiros")]);
+    ped = (await get(query(ref(db, "pedidos"), orderByKey(), limitToLast(50)))).val();
+    $("semRegras").classList.add("oculto");
+  } catch (e) {
+    $("semRegras").classList.remove("oculto");
+    $("cards").innerHTML = "";
+    return;
+  }
+  mot = mot || {}; pag = pag || {}; ped = ped || {}; onl = onl || {}; pas = pas || {};
+  const agora = Date.now();
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const pedLista = Object.entries(ped).reverse();
+  const deHoje = pedLista.filter(([, p]) => p.status === "finalizado" && (p.t || 0) >= hoje.getTime());
+  const aguardando = Object.entries(mot).filter(([, m]) => !m.aprovado && !m.bloqueado);
+  const pendentes = Object.entries(pag).filter(([, p]) => p.status === "pendente");
+  const online = Object.values(onl).filter((o) => agora - (o.t || 0) < 120000).length;
+
+  $("cards").innerHTML = [
+    ["Motoristas online", online], ["Corridas hoje", deHoje.length],
+    ["Movimentado hoje", reais(deHoje.reduce((s, [, p]) => s + (p.valor || 0), 0))],
+    ["Taxas hoje (sua parte)", reais(deHoje.reduce((s, [, p]) => s + (p.taxa || 0), 0))],
+    ["Motoristas", Object.keys(mot).length], ["Passageiros", Object.keys(pas).length],
+    ["Aguardando aprovação", aguardando.length], ["Pix para conferir", pendentes.length],
+  ].map(([t, v]) => `<div class="card"><small>${t}</small><div class="v">${v}</div></div>`).join("");
+  $("nMot").textContent = aguardando.length; $("nMot").classList.toggle("oculto", !aguardando.length);
+  $("nPag").textContent = pendentes.length; $("nPag").classList.toggle("oculto", !pendentes.length);
+
+  // motoristas
+  const ordem = Object.entries(mot).sort(([, a], [, b]) => (a.aprovado - b.aprovado) || ((b.desde || 0) - (a.desde || 0)));
+  if (!ordem.length) $("listaMot").innerHTML = `<div class="vazio">Nenhum motorista cadastrado ainda. Eles aparecem aqui quando abrem o app do motorista.</div>`;
+  else {
+    const linhas = await Promise.all(ordem.map(async ([uid, m]) => {
+      const st = m.bloqueado ? `<span class="tag nao">Bloqueado</span>` : m.aprovado ? `<span class="tag ok">Aprovado</span>` : `<span class="tag esp">Aguardando</span>`;
+      const plano = (m.planoAte || 0) > agora ? `<br><small>Plano até ${data(m.planoAte)}</small>` : "";
+      return `<tr><td><img class="foto" src="${await foto(uid)}"></td>
+        <td><b>${esc(m.nome)}</b><br><small>★ ${(m.nota || 5).toFixed(2)} · ${m.corridas || 0} corridas · desde ${data(m.desde)}</small></td>
+        <td>${esc(m.modelo)} ${esc(m.cor)} ${m.ano || ""}<br><span class="placa">${esc(m.placa)}</span> ${m.conforto ? '<span class="tag ok">Conforto</span>' : ""}</td>
+        <td>${reais(m.creditos)}${plano}</td><td>${st}</td>
+        <td class="acoes">
+          <button data-ver="${uid}">Documentos</button>
+          ${m.aprovado ? `<button data-bloq="${uid}">Bloquear</button>` : `<button class="verde" data-aprovar="${uid}">Aprovar</button>`}
+          <button data-cred="${uid}">+ Créditos</button>
+        </td></tr>`;
+    }));
+    $("listaMot").innerHTML = `<table><tr><th></th><th>Motorista</th><th>Carro</th><th>Saldo</th><th>Situação</th><th></th></tr>${linhas.join("")}</table>`;
+    document.querySelectorAll("[data-aprovar]").forEach((b) => (b.onclick = async () => {
+      await update(ref(db, "motoristas/" + b.dataset.aprovar), { aprovado: true, bloqueado: null }); aviso("Motorista aprovado."); carregar();
+    }));
+    document.querySelectorAll("[data-bloq]").forEach((b) => (b.onclick = async () => {
+      if (!confirm("Bloquear este motorista? Ele não poderá mais ficar online.")) return;
+      await update(ref(db, "motoristas/" + b.dataset.bloq), { aprovado: false, bloqueado: true }); aviso("Motorista bloqueado."); carregar();
+    }));
+    document.querySelectorAll("[data-cred]").forEach((b) => (b.onclick = async () => {
+      const v = parseFloat((prompt("Quantos reais de crédito adicionar? (use número negativo para tirar)") || "").replace(",", "."));
+      if (!v) return;
+      await update(ref(db, "motoristas/" + b.dataset.cred), { creditos: increment(v) }); aviso("Saldo atualizado."); carregar();
+    }));
+    document.querySelectorAll("[data-ver]").forEach((b) => (b.onclick = async () => {
+      const p = await ler("privado/" + b.dataset.ver) || {};
+      alert(`Celular: ${p.celular || "—"}\nCPF: ${p.cpf || "—"}\nCNH: ${p.cnh || "—"}\n\nConfira a CNH no site do Detran antes de aprovar.`);
+    }));
+  }
+
+  // pagamentos
+  const pagOrdem = Object.entries(pag).sort(([, a], [, b]) => ((a.status !== "pendente") - (b.status !== "pendente")) || ((b.t || 0) - (a.t || 0))).slice(0, 60);
+  if (!pagOrdem.length) $("listaPag").innerHTML = `<div class="vazio">Nenhum aviso de Pix ainda.</div>`;
+  else {
+    $("listaPag").innerHTML = `<table><tr><th>Quando</th><th>Motorista</th><th>O quê</th><th>Valor</th><th>Situação</th><th></th></tr>${pagOrdem.map(([id, p]) => `
+      <tr><td>${data(p.t)}</td><td><b>${esc(p.nome)}</b><br><span class="placa">${esc(p.placa)}</span></td>
+      <td>${p.tipo === "plano" ? "Plano semanal" : "Créditos"}</td><td><b>${reais(p.valor)}</b></td>
+      <td>${p.status === "pendente" ? '<span class="tag esp">Conferir</span>' : p.status === "pago" ? '<span class="tag ok">Liberado</span>' : '<span class="tag nao">Recusado</span>'}</td>
+      <td class="acoes">${p.status === "pendente" ? `<button class="verde" data-pago="${id}">Recebi o Pix</button><button data-recusar="${id}">Não recebi</button>` : ""}</td></tr>`).join("")}</table>`;
+    document.querySelectorAll("[data-pago]").forEach((b) => (b.onclick = async () => {
+      b.disabled = true;
+      const p = pag[b.dataset.pago];
+      const m = mot[p.uid] || {};
+      const muda = { ["pagamentos/" + b.dataset.pago + "/status"]: "pago", ["pagamentos/" + b.dataset.pago + "/liberado"]: serverTimestamp() };
+      if (p.tipo === "plano") muda["motoristas/" + p.uid + "/planoAte"] = Math.max(Date.now(), m.planoAte || 0) + 7 * 86400000;
+      else muda["motoristas/" + p.uid + "/creditos"] = increment(Number(p.valor) || 0);
+      await update(ref(db), muda);
+      aviso(p.tipo === "plano" ? "Plano liberado por 7 dias." : "Créditos liberados."); carregar();
+    }));
+    document.querySelectorAll("[data-recusar]").forEach((b) => (b.onclick = async () => {
+      await update(ref(db, "pagamentos/" + b.dataset.recusar), { status: "recusado" }); aviso("Marcado como não recebido."); carregar();
+    }));
+  }
+
+  // corridas
+  if (!pedLista.length) $("listaCor").innerHTML = `<div class="vazio">Nenhuma corrida ainda.</div>`;
+  else $("listaCor").innerHTML = `<table><tr><th>Quando</th><th>Passageiro</th><th>Motorista</th><th>Trajeto</th><th>Valor</th><th>Situação</th></tr>${pedLista.map(([, p]) => {
+    const [st, cls] = STATUS[p.status] || [p.status, "esp"];
+    return `<tr><td>${data(p.t)}</td><td>${esc(p.nome)}${p.notaPassageiro ? `<br><small>nota dada: ${p.notaPassageiro}★</small>` : ""}</td>
+      <td>${esc(p.motoristaInfo?.nome || "—")}${p.notaMotorista ? `<br><small>nota recebida: ${p.notaMotorista}★</small>` : ""}</td>
+      <td><small>${esc(p.origemNome)}<br>→ ${esc(p.destinoNome)}</small></td>
+      <td><b>${reais(p.valor)}</b><br><small>${PAG[p.pagamento] || ""} · ${p.categoria === "CONFORTO" ? "Conforto" : "Dia a dia"}</small></td>
+      <td><span class="tag ${cls}">${st}</span></td></tr>`;
+  }).join("")}</table>`;
+}
+
+// ---- preços ----
+const campos = { base: "tBase", porKm: "tKm", porMinuto: "tMin", minima: "tMinima" };
+function exemplo() {
+  const t = { base: +$("tBase").value, porKm: +$("tKm").value, porMinuto: +$("tMin").value, minima: +$("tMinima").value };
+  const v = Math.max(t.minima, t.base + t.porKm * 5 + t.porMinuto * 12);
+  $("exemplo").textContent = `Exemplo: corrida de 5 km e 12 min = ${reais(v)} no Dia a dia e ${reais(v * (1 + $("tConf").value / 100))} no Conforto.`;
+}
+async function carregarPrecos() {
+  let c = {};
+  try { c = (await ler("config")) || {}; } catch (e) { return; }
+  const t = { ...PADRAO, ...(c.tarifas || {}) };
+  for (const [k, id] of Object.entries(campos)) $(id).value = t[k];
+  $("tConf").value = Math.round(t.confortoExtra * 100);
+  $("pix").value = c.pix || "";
+  exemplo();
+}
+["tBase", "tKm", "tMin", "tMinima", "tConf"].forEach((id) => $(id).addEventListener("input", exemplo));
+$("btSalvarPreco").onclick = async () => {
+  const t = {};
+  for (const [k, id] of Object.entries(campos)) t[k] = Math.max(0, parseFloat($(id).value) || 0);
+  t.confortoExtra = Math.max(0, parseFloat($("tConf").value) || 0) / 100;
+  try { await set(ref(db, "config"), { tarifas: t, pix: $("pix").value.trim(), atualizado: serverTimestamp() }); aviso("Preços salvos. Os apps usam os novos valores na próxima corrida."); }
+  catch (e) { aviso("Não salvou: publique as regras na aba Segurança primeiro."); }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "config": {
+      ".read": "auth != null",
+      ".write": "auth.token.email == 'EMAIL_DO_DONO'"
+    },
+    "passageiros": {
+      ".read": "auth.token.email == 'EMAIL_DO_DONO'",
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth.uid == $uid || auth.token.email == 'EMAIL_DO_DONO'"
+      }
+    },
+    "motoristas": {
+      ".read": "auth.token.email == 'EMAIL_DO_DONO'",
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth.token.email == 'EMAIL_DO_DONO' || (auth.uid == $uid && ((!data.exists() && newData.child('aprovado').val() == false && newData.child('creditos').val() == 20 && newData.child('planoAte').val() == 0) || (data.exists() && newData.child('aprovado').val() == data.child('aprovado').val() && newData.child('planoAte').val() == data.child('planoAte').val() && newData.child('creditos').val() <= data.child('creditos').val())))"
+      }
+    },
+    "privado": {
+      "$uid": {
+        ".read": "auth.uid == $uid || auth.token.email == 'EMAIL_DO_DONO'",
+        ".write": "auth.uid == $uid"
+      }
+    },
+    "fotos": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth.uid == $uid"
+      }
+    },
+    "online": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth.uid == $uid"
+      }
+    },
+    "pedidos": {
+      ".read": "auth != null",
+      ".indexOn": ["status"],
+      "$id": {
+        ".write": "auth.token.email == 'EMAIL_DO_DONO' || (!data.exists() && newData.child('passageiro').val() == auth.uid) || data.child('passageiro').val() == auth.uid || data.child('motorista').val() == auth.uid || (data.exists() && !data.child('motorista').exists() && data.child('status').val() == 'procurando' && newData.child('motorista').val() == auth.uid && root.child('motoristas').child(auth.uid).child('aprovado').val() == true)"
+      }
+    },
+    "pagamentos": {
+      ".read": "auth.token.email == 'EMAIL_DO_DONO'",
+      ".indexOn": ["status"],
+      "$id": {
+        ".read": "auth != null && data.child('uid').val() == auth.uid",
+        ".write": "auth.token.email == 'EMAIL_DO_DONO' || (!data.exists() && newData.child('uid').val() == auth.uid && newData.child('status').val() == 'pendente')"
+      }
+    }
+  }
+}

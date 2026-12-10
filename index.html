@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zarpa · corridas sem complicação</title>
+<meta name="description" content="Zarpa: app de corridas. Passageiro paga direto ao motorista com Pix, dinheiro ou maquininha.">
+<link rel="icon" href="logo.svg">
+<style>
+  :root { --verm:#E10600; --verm-esc:#A80400; --tinta:#14161B; --cinza:#6B7280; --campo:#F3F4F6; --linha:#E5E7EB; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",Roboto,system-ui,sans-serif; color:var(--tinta); background:#fff; }
+  .topo { display:flex; align-items:center; gap:10px; padding:18px 6vw; }
+  .topo img { width:40px; height:40px; }
+  .topo b { font-size:26px; font-weight:900; color:var(--verm); letter-spacing:-.02em; }
+  .topo a { margin-left:auto; color:var(--cinza); font-weight:700; text-decoration:none; font-size:14px; }
+  .heroi { padding:40px 6vw 60px; background:
+      radial-gradient(circle at 85% 20%, #E1060018 0, transparent 40%),
+      linear-gradient(180deg,#fff 0,#FFF5F5 100%); }
+  h1 { font-size:clamp(34px,6vw,64px); line-height:1.02; margin:0 0 16px; letter-spacing:-.03em; max-width:780px; }
+  h1 span { color:var(--verm); }
+  .heroi p { font-size:19px; color:var(--cinza); max-width:620px; margin:0 0 30px; }
+  .baixar { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; max-width:860px; }
+  .app { background:#fff; border:1px solid var(--linha); border-radius:22px; padding:22px; display:flex; gap:18px; align-items:center; box-shadow:0 10px 30px #14161b10; }
+  .app.mot { background:var(--tinta); color:#fff; border-color:var(--tinta); }
+  .app h3 { margin:0 0 4px; font-size:20px; } .app p { margin:0 0 14px; font-size:14px; color:var(--cinza); }
+  .app.mot p { color:#AEB4BE; }
+  .qr { background:#fff; padding:8px; border-radius:12px; flex:none; width:128px; height:128px; }
+  .qr img, .qr canvas { width:112px !important; height:112px !important; }
+  .bt { display:inline-block; background:var(--verm); color:#fff; font-weight:900; text-decoration:none; padding:12px 18px; border-radius:12px; }
+  .app small { display:block; margin-top:8px; color:var(--cinza); font-size:12px; }
+  section { padding:56px 6vw; }
+  h2 { font-size:32px; margin:0 0 26px; letter-spacing:-.02em; }
+  .itens { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; }
+  .item { background:var(--campo); border-radius:18px; padding:20px; }
+  .item b { display:block; font-size:17px; margin-bottom:6px; } .item span { color:var(--cinza); font-size:15px; }
+  .item i { font-style:normal; display:grid; place-items:center; width:42px; height:42px; border-radius:12px; background:var(--verm); color:#fff; font-weight:900; margin-bottom:12px; }
+  .escuro { background:var(--tinta); color:#fff; } .escuro .item { background:#22252C; } .escuro .item span { color:#AEB4BE; }
+  .passos { color:var(--cinza); font-size:15px; max-width:760px; }
+  .passos li { margin:8px 0; }
+  footer { padding:30px 6vw; color:var(--cinza); font-size:13px; border-top:1px solid var(--linha); }
+</style>
+</head>
+<body>
+<div class="topo"><img src="logo.svg" alt=""><b>zarpa</b><a href="painel.html">Painel</a></div>
+
+<div class="heroi">
+  <h1>Bora? <span>Zarpa.</span><br>Corrida justa pros dois lados.</h1>
+  <p>Você paga direto ao motorista, com Pix, dinheiro ou cartão na maquininha. O motorista fica com a corrida inteira e só paga uma taxinha ao Zarpa.</p>
+  <div class="baixar">
+    <div class="app">
+      <div class="qr" id="qrPassageiro"></div>
+      <div><h3>Zarpa</h3><p>Para quem quer pedir uma corrida.</p>
+        <a class="bt" href="zarpa.apk" download>Baixar app</a><small>Android 8 ou mais novo</small></div>
+    </div>
+    <div class="app mot">
+      <div class="qr" id="qrMotorista"></div>
+      <div><h3>Zarpa Motorista</h3><p>Para quem quer dirigir e ganhar.</p>
+        <a class="bt" href="zarpa-motorista.apk" download>Baixar app</a><small>Android 8 ou mais novo</small></div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <h2>Para quem pede corrida</h2>
+  <div class="itens">
+    <div class="item"><i>R$</i><b>Preço antes de pedir</b><span>Você vê o valor da corrida antes de confirmar. Sem surpresa.</span></div>
+    <div class="item"><i>✓</i><b>Código de embarque</b><span>O motorista só começa a corrida com o seu código de 4 números.</span></div>
+    <div class="item"><i>☺</i><b>Foto de todo mundo</b><span>Motorista e passageiro têm foto, nota e carro conferido.</span></div>
+    <div class="item"><i>✉</i><b>Chat no app</b><span>Fale com o motorista sem passar seu número.</span></div>
+  </div>
+</section>
+
+<section class="escuro">
+  <h2>Para quem dirige</h2>
+  <div class="itens">
+    <div class="item"><i>10%</i><b>Taxa baixa</b><span>Só 10% por corrida, descontados dos seus créditos. O dinheiro da corrida cai direto com você.</span></div>
+    <div class="item"><i>7d</i><b>Ou plano semanal</b><span>R$ 35 por semana e corridas sem taxa nenhuma.</span></div>
+    <div class="item"><i>+20</i><b>R$ 20 de boas-vindas</b><span>Comece a rodar com créditos grátis assim que seu cadastro for aprovado.</span></div>
+    <div class="item"><i>★</i><b>Conforto automático</b><span>Sedã ou SUV de 2016 para cima recebe também corridas Conforto.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Como instalar</h2>
+  <ol class="passos">
+    <li>Aponte a câmera do celular para o QR code ou toque em <b>Baixar app</b>.</li>
+    <li>Abra o arquivo baixado. Se o Android pedir, permita <b>instalar apps desta fonte</b>.</li>
+    <li>Abra o Zarpa, tire sua foto e faça o cadastro. Pronto.</li>
+  </ol>
+</section>
+
+<footer>Zarpa · app de corridas · O Zarpa conecta passageiros e motoristas; o pagamento da corrida é feito direto entre vocês.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  const pasta = location.href.replace(/[^/]*$/, "");
+  if (window.QRCode) {
+    new QRCode(document.getElementById("qrPassageiro"), { text: pasta + "zarpa.apk", width: 112, height: 112, colorDark: "#14161B" });
+    new QRCode(document.getElementById("qrMotorista"), { text: pasta + "zarpa-motorista.apk", width: 112, height: 112, colorDark: "#14161B" });
+  }
+</script>
+</body>
+</html>
