@@ -14,8 +14,11 @@
   .topo img { width:40px; height:40px; }
   .topo b { font-size:26px; font-weight:900; color:var(--verm); letter-spacing:-.02em; }
   .heroi { padding:40px 6vw 60px; background:
-      radial-gradient(circle at 85% 20%, #E1060018 0, transparent 40%),
-      linear-gradient(180deg,#fff 0,#FFF5F5 100%); }
+      linear-gradient(90deg,#fffffff2 0,#ffffffd9 38%,#ffffff40 62%,#ffffff00 80%),
+      url(fundo.svg) center bottom / cover no-repeat, #FFF5F5; }
+  @media (max-width:760px) { .heroi { padding-top:250px; background:
+      linear-gradient(180deg,#ffffff00 0,#ffffff00 170px,#fff 250px),
+      url(fundo.svg) 78% 0 / auto 270px no-repeat, #fff; } }
   h1 { font-size:clamp(34px,6vw,64px); line-height:1.02; margin:0 0 16px; letter-spacing:-.03em; max-width:780px; }
   h1 span { color:var(--verm); }
   .heroi p { font-size:19px; color:var(--cinza); max-width:620px; margin:0 0 30px; }
